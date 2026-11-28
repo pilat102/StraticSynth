@@ -551,6 +551,7 @@ struct FxChain
 
         detEnv = 0.0f;
         compGain = 1.0f;
+        limGain = 1.0f;
     }
 
     void reset()
@@ -560,6 +561,10 @@ struct FxChain
             std::fill(delayBuf[ch].begin(), delayBuf[ch].end(), 0.0f);
             std::fill(chorusBuf[ch].begin(), chorusBuf[ch].end(), 0.0f);
         }
+
+        detEnv = 0.0f;
+        compGain = 1.0f;
+        limGain = 1.0f;
     }
 
     static float readInterp(const std::vector<float>& buf, float pos)
@@ -575,6 +580,20 @@ struct FxChain
 
         return buf[static_cast<size_t>(i0)] +
             (buf[static_cast<size_t>(i1)] - buf[static_cast<size_t>(i0)]) * frac;
+    }
+
+    static float softClip(float x)
+    {
+        constexpr float t = 0.9f;
+        const float ax = std::abs(x);
+
+        if (ax <= t)
+            return x;
+
+        const float over = ax - t;
+        const float y = t + (1.0f - t) * over / (over + (1.0f - t));
+
+        return x < 0.0f ? -y : y;
     }
 
     void process(juce::AudioBuffer<float>& buffer, const FxParams& p)
@@ -742,13 +761,31 @@ struct FxChain
         }
 
         //======================================================================
-        // brickwall limiter
-        for (int i = 0; i < numSamples; ++i)
+        // Пик-лимитер: плавно прижимает усиление вместо жёсткого среза,
+        // softClip страхует на самых первых сэмплах транзиента.
         {
-            ch0[i] = juce::jlimit(-1.0f, 1.0f, ch0[i]);
+            const float ceiling = 0.95f;
+            const float attC = std::exp(-1.0f / (0.0005f * static_cast<float>(sr)));
+            const float relC = std::exp(-1.0f / (0.150f * static_cast<float>(sr)));
 
-            if (ch1 != nullptr)
-                ch1[i] = juce::jlimit(-1.0f, 1.0f, ch1[i]);
+            for (int i = 0; i < numSamples; ++i)
+            {
+                const float l = ch0[i];
+                const float r = ch1 != nullptr ? ch1[i] : l;
+
+                const float peak = juce::jmax(std::abs(l), std::abs(r));
+                const float desired = peak > ceiling ? ceiling / peak : 1.0f;
+
+                if (desired < limGain)
+                    limGain = desired + attC * (limGain - desired);
+                else
+                    limGain = desired + relC * (limGain - desired);
+
+                ch0[i] = softClip(l * limGain);
+
+                if (ch1 != nullptr)
+                    ch1[i] = softClip(r * limGain);
+            }
         }
     }
 
@@ -837,6 +874,7 @@ struct FxChain
 
     float detEnv = 0.0f;
     float compGain = 1.0f;
+    float limGain = 1.0f;
 };
 
 //==============================================================================

@@ -1877,7 +1877,74 @@ void StraticSynthAudioProcessor::buildFactoryPresets()
         P_FULL("Horror Metallic Seq", 2, 1, 0, .5, .35, 0, 6, 0, .5, 1500, .7, 6, .5, .001, .2, .1, .15, .8, 1, 0, 1, 10, .5, .4, .8, .3, 0, .15, .5, .4, .7, .4)
         P_FULL("Horror Melancholy Piano", 3, 0, 4, .5, .3, .15, 2, 0, .3, 5000, .08, 1.5, .06, .002, 1, .25, 1, .8, 0, 0, 1, 10, .5, .1, .5, .25, .15, .3, .25, .2, .7, .45)
 
+        P_FULL("Deep House Bass", 1, 2, 0, .5, .3, .4, 6, -12, .5, 750, .3, 1, 0, .003, .3, .6, .15, .8, 1, .03, 1, 10, .5, .25, .8, .3, 0, .25, .35, 0, .4, .05)
+        P_FULL("Techno Rumble Bass", 1, 0, 0, .45, .2, .5, 4, -12, .5, 420, .35, .5, 0, .002, .28, .5, .2, .85, 1, .02, 1, 10, .5, .4, .8, .3, 0, .3, .45, .15, .5, .1)
+        P_FULL("Neon 80s Lead", 1, 1, 0, .5, .45, 0, 14, -12, .5, 5200, .2, 5.5, .08, .01, .25, .75, .3, .78, 1, .06, 2, 12, .5, .15, .9, .3, .25, .28, .35, .25, .6, .3)
+        P_FULL("Synthwave Pad", 1, 1, 3, .5, .45, .2, 20, 0, .5, 2200, .12, .3, .25, .6, 1, .85, 2, .75, 0, 0, 3, 14, .8, 0, .5, .45, .4, .35, .35, .2, .8, .5)
+        P_FULL("Chillhop Keys", 3, 0, 0, .55, .3, 0, 5, -12, .5, 2800, .1, 1, .08, .004, .5, .4, .6, .8, 0, 0, 1, 10, .5, .12, .7, .35, .3, .3, .3, .2, .6, .35)
+        P_FULL("Rave Stab", 1, 2, 0, .55, .4, 0, 10, 0, .5, 3200, .4, 2, 0, .001, .22, .1, .2, .78, 0, 0, 2, 12, .6, .3, .8, .3, 0, .22, .4, .3, .5, .2)
+        P_FULL("Dub Chord Stab", 1, 1, 0, .5, .4, .2, 12, 0, .5, 2600, .25, 2, 0, .002, .3, .2, .3, .75, 0, 0, 2, 10, .7, .1, .8, .3, .1, .375, .55, .4, .6, .4)
+        P_FULL("Dark Cinematic Pad", 1, 3, 0, .45, .35, .2, 25, -12, .5, 1200, .15, .2, .4, 1.8, 1.5, .9, 3.5, .75, 0, 0, 4, 20, .9, .05, .35, .5, .35, .45, .4, .25, .9, .6)
+        P_FULL("Shoegaze Swell", 1, 1, 3, .5, .5, .25, 22, 0, .5, 3500, .1, .4, .3, 1.2, 1, .8, 2.5, .72, 0, 0, 5, 18, .9, .2, .4, .5, .5, .4, .45, .35, .85, .6)
+        P_FULL("Clav Pluck", 1, 5, 0, .5, .35, 0, 3, -12, .5, 2200, .45, 2, 0, .001, .18, .02, .12, .8, 0, 0, 1, 10, .5, .2, .8, .3, 0, .18, .3, .12, .4, .15)
+
 #undef P_FULL
+
+    //==========================================================================
+    // Расширенные пресеты: стартуют с "Init" и докручивают нужные параметры
+    auto presetEx = [this, &snapshot](const juce::String& name,
+        std::initializer_list<std::pair<const char*, double>> values)
+    {
+        parameters.replaceState(factoryPresets.front().state.createCopy());
+        applyPresetValues(values);
+        snapshot(name);
+    };
+
+    presetEx("FM E-Piano",
+        { { "osc1Shape", 0 }, { "osc2Shape", 0 }, { "osc2Level", 0 },
+          { "osc3Shape", 0 }, { "osc3Level", .4 }, { "osc3Semi", 7 },
+          { "fmAmount", .35 },
+          { "attack", .001 }, { "decay", 1.2 }, { "sustain", .05 }, { "release", .8 },
+          { "cutoff", 6000 }, { "resonance", .1 },
+          { "chorusRate", .5 }, { "chorusDepth", .3 }, { "chorusMix", .25 },
+          { "delayMix", .15 }, { "reverbSize", .6 }, { "reverbMix", .3 } });
+
+    presetEx("Trance Gate Pad",
+        { { "osc1Shape", 1 }, { "osc2Shape", 1 }, { "detune", 18 },
+          { "uniVoices", 3 }, { "uniDetune", 14 }, { "uniSpread", .8 },
+          { "attack", .05 }, { "decay", 1 }, { "sustain", .9 }, { "release", 1.5 },
+          { "cutoff", 4500 }, { "resonance", .15 },
+          { "lfo2Shape", 3 }, { "lfo2Sync", 5 },
+          { "modSrc1", 2 }, { "modDest1", 10 }, { "modAmt1", .75 },
+          { "reverbSize", .7 }, { "reverbMix", .4 } });
+
+    presetEx("Wobble Dubstep Bass",
+        { { "osc1Shape", 1 }, { "osc2Shape", 1 }, { "detune", 25 },
+          { "osc3Shape", 0 }, { "osc3Level", .4 }, { "osc3Semi", -12 },
+          { "voiceMode", 1 }, { "glide", .02 },
+          { "cutoff", 300 }, { "resonance", .6 },
+          { "fxDrive", .35 }, { "filterDrive", .3 },
+          { "lfo2Shape", 0 }, { "lfo2Sync", 3 },
+          { "modSrc1", 2 }, { "modDest1", 2 }, { "modAmt1", .8 } });
+
+    presetEx("Arp Runner",
+        { { "osc1Shape", 1 }, { "osc2Shape", 2 }, { "osc2Level", .3 }, { "detune", 7 },
+          { "attack", .001 }, { "decay", .15 }, { "sustain", .1 }, { "release", .2 },
+          { "cutoff", 3000 }, { "resonance", .3 },
+          { "arpOn", 1 }, { "arpMode", 0 }, { "arpRate", 3 },
+          { "arpOctaves", 2 }, { "arpGate", .5 },
+          { "delayTime", .1875 }, { "delayFeedback", .4 }, { "delayMix", .3 },
+          { "reverbSize", .5 }, { "reverbMix", .25 } });
+
+    presetEx("Evolving WT Pad",
+        { { "osc1Shape", 4 }, { "osc2Shape", 4 }, { "osc1Level", .5 },
+          { "osc2Level", .35 }, { "detune", 12 }, { "wtPos", .3 },
+          { "attack", 1 }, { "decay", 1.5 }, { "sustain", .85 }, { "release", 3 },
+          { "cutoff", 3000 }, { "resonance", .15 },
+          { "uniVoices", 3 }, { "uniDetune", 10 }, { "uniSpread", .8 },
+          { "lfo2Rate", .15 }, { "lfo2Shape", 0 },
+          { "modSrc1", 2 }, { "modDest1", 1 }, { "modAmt1", .5 },
+          { "chorusMix", .3 }, { "reverbSize", .8 }, { "reverbMix", .5 } });
 
         loadPresetByIndex(0);
 }

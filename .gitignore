@@ -22,3 +22,5 @@ Builds/**/Release/
 Thumbs.db
 .DS_Store
 *.tmp
+# ---- Linux Makefile build output ----
+Builds/LinuxMakefile/build/
